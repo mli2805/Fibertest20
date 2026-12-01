@@ -1,8 +1,7 @@
-﻿using System;
+using System;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
-using Iit.Fibertest.D2RtuVeexLibrary;
 using Iit.Fibertest.Dto;
 using Iit.Fibertest.UtilsLib;
 using Newtonsoft.Json;
@@ -11,12 +10,19 @@ namespace Iit.Fibertest.DataCenterCore
 {
     public class MakLinuxHttpManager : IMakLinuxConnector
     {
-        private readonly IMyLog _logFile;
-        private static readonly HttpClient HttpClient = new HttpClient();
+        private static readonly HttpClient HttpClient = new HttpClient(
+            new WebRequestHandler
+            {
+                // работаем по https :443 с линуксовыми модулями на которых
+                // Nginx и самодельные сертификаты? поэтому пропускаем любые сертификаты
+                ServerCertificateValidationCallback = 
+                    (sender, certificate, chain, sslPolicyErrors) => true
+            });
 
         private static readonly JsonSerializerSettings JsonSerializerSettings =
             new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All };
 
+        private readonly IMyLog _logFile;
         public MakLinuxHttpManager(IMyLog logFile)
         {
             _logFile = logFile;
@@ -24,6 +30,9 @@ namespace Iit.Fibertest.DataCenterCore
 
         public async Task<RtuConnectionCheckedDto> CheckRtuConnection(CheckRtuConnectionDto dto)
         {
+            // Rfts400 и Mak100Linux теперь за nginx, который слушает порты 80 и 443
+            // RTU4000 слушает порт 80 и имеет отдельный обработчик
+
             var result = new RtuConnectionCheckedDto()
             {
                 ClientIp = dto.ClientIp,
@@ -31,7 +40,8 @@ namespace Iit.Fibertest.DataCenterCore
                 RtuId = dto.RtuId,
             };
 
-            var uri = dto.NetAddress.GetMakLinuxBaseUri() + "rtu/current-state";
+            var prefix = dto.NetAddress.Port == 443 ? "https" : "http";
+            var uri = $"{prefix}://{dto.NetAddress.ToStringA()}/rtu/check-api";
             var request = new HttpRequestMessage(new HttpMethod("GET"), uri);
             try
             {
@@ -49,9 +59,11 @@ namespace Iit.Fibertest.DataCenterCore
 
         public async Task<RtuCurrentStateDto> GetRtuCurrentState(GetCurrentRtuStateDto dto)
         {
-            var uri = dto.RtuDoubleAddress.Main.GetMakLinuxBaseUri() + "rtu/current-state";
+            var prefix = dto.RtuDoubleAddress.Main.Port == 443 ? "https" : "http";
+            var uri = $"{prefix}://{dto.RtuDoubleAddress.Main.ToStringA()}/rtu/current-state";
             var json = JsonConvert.SerializeObject(dto, JsonSerializerSettings);
-            var request = CreateRequestMessage(uri, "post", "application/merge-patch+json", json);
+            var request = CreateRequestMessage
+                (uri, "post", "application/merge-patch+json", json);
             try
             {
                 var response = await HttpClient.SendAsync(request);
@@ -78,9 +90,11 @@ namespace Iit.Fibertest.DataCenterCore
 
         public async Task<TResult> SendCommand<T, TResult>(T dto, DoubleAddress rtuDoubleAddress) where TResult : RequestAnswer, new()
         {
-            var uri = rtuDoubleAddress.Main.GetMakLinuxBaseUri() + "rtu/do-operation";
+            var prefix = rtuDoubleAddress.Main.Port == 443 ? "https" : "http";
+            var uri = $"{prefix}://{rtuDoubleAddress.Main.ToStringA()}/rtu/do-operation";
             var json = JsonConvert.SerializeObject(dto, JsonSerializerSettings);
-            var request = CreateRequestMessage(uri, "post", "application/merge-patch+json", json);
+            var request = CreateRequestMessage
+                (uri, "post", "application/merge-patch+json", json);
             try
             {
                 var response = await HttpClient.SendAsync(request);

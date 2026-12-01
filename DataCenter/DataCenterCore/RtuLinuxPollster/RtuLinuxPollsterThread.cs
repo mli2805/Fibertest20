@@ -108,7 +108,7 @@ namespace Iit.Fibertest.DataCenterCore
 
         private bool ShouldPollThePort(int port)
         {
-            return port == (int)TcpPorts.RtuListenToHttp || port == (int)TcpPorts.Rfts400ListenTo;
+            return port == (int)TcpPorts.RtuBehindNginxHttps;
         }
 
         private async Task PollOneRtu(Rtu makLinuxRtu, List<RtuStation> stations)

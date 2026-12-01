@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Iit.Fibertest.Dto;
 using Iit.Fibertest.Graph;
 using Iit.Fibertest.UtilsLib;
@@ -96,15 +96,19 @@ namespace Iit.Fibertest.DataCenterCore
             return true;
         }
 
+        // к этому моменту модель рту уже известна, но тогда надо прокидывать её во все DTO
+        // RTU4000 уже вроде не нужен никому
         private IClientToRtuTransmitter GetRtuSpecificTransmitter(int tcpPort)
         {
             switch (tcpPort)
             {
                 case (int)TcpPorts.RtuListenTo:
                     return _clientToRtuTransmitter;
-                case (int)TcpPorts.RtuVeexListenTo:
-                    return _clientToRtuVeexTransmitter;
-                case (int)TcpPorts.RtuListenToHttp:
+                // case (int)TcpPorts.RtuVeexListenTo: // 80
+                //     return _clientToRtuVeexTransmitter;
+                case (int)TcpPorts.RtuListenToHttp: // 11980 - уже нету
+                case (int)TcpPorts.RtuBehindNginxHttp: // 80
+                case (int)TcpPorts.RtuBehindNginxHttps: // 443 - ругается на сертификаты
                     return _clientToLinuxRtuHttpTransmitter;
                 default:
                     _logFile.AppendLine("Incorrect TCP port!");

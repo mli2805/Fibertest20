@@ -15,9 +15,13 @@ namespace Iit.Fibertest.Dto
         // RTU
         RtuListenTo = 11842,
         RtuVeexListenTo = 80,
-        Rfts400ListenTo = 80, // nginx принимает 80/443 и перенаправляетс на порт, который слушает Rfts400
+
+        // nginx принимает 80/443 и перенаправляет на порт, который слушает Rfts400
+        RtuBehindNginxHttp = 80, // Nginx перенаправляет на 443 так что сразу работает с 443
+        RtuBehindNginxHttps = 443, // проверка самих сертификатов отключена, т.к. у меня самодельные
+
         RtuListenToGrpc = 11942,
-        RtuListenToHttp = 11980,
+        RtuListenToHttp = 11980, // использовался для Mak100Linux пока там не было nginx, теперь надо использовать RtuBehindNginxHttps = 443
 
         // Client
         ClientListenTo = 11843, // when started under SuperClient: 11843 + _commandLineParameters.ClientOrdinal

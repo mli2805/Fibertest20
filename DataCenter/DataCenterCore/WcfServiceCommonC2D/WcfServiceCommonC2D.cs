@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.ServiceModel;
 using System.Threading.Tasks;
@@ -146,10 +146,18 @@ namespace Iit.Fibertest.DataCenterCore
             switch (dto.NetAddress.Port)
             {
                 case (int)TcpPorts.RtuListenTo: return await _clientToRtuTransmitter.CheckRtuConnection(dto);
-                case (int)TcpPorts.RtuVeexListenTo:
-                    // TODO separate checker for VEEX RTU
-                    return await _clientToRtuTransmitter.CheckRtuConnection(dto);
+                // case (int)TcpPorts.RtuVeexListenTo:
+                //     // TODO separate checker for VEEX RTU
+                //     это обработчик WCF соединения с MAK100 Windows !!!!!!!!!
+                //     в какой то момент потеряли RTU4000
+                //     return await _clientToRtuTransmitter.CheckRtuConnection(dto);
                 case (int)TcpPorts.RtuListenToHttp:
+                case (int)TcpPorts.RtuBehindNginxHttp: 
+                    // если у кого-то уже был проиничен MAK102 (linux) с портом 11980
+                    // подменяем на 80 (443 не получилось, не доверяет сертификатам на модуле)
+                    dto.NetAddress.Port = (int)TcpPorts.RtuBehindNginxHttps;
+                    return await _clientToLinuxRtuHttpTransmitter.CheckRtuConnection(dto);
+                case (int)TcpPorts.RtuBehindNginxHttps: // MAK102 (linux)
                     return await _clientToLinuxRtuHttpTransmitter.CheckRtuConnection(dto);
                 // case -1: - new RTU with port not set
                 default:
@@ -157,18 +165,17 @@ namespace Iit.Fibertest.DataCenterCore
             }
         }
 
-
         private async Task<RtuConnectionCheckedDto> CheckRtuConnectionFirstTime(CheckRtuConnectionDto dto)
         {
-            dto.NetAddress.Port = (int)TcpPorts.RtuListenToHttp; // МАК linux
+            dto.NetAddress.Port = (int)TcpPorts.RtuBehindNginxHttp; // МАК 102 (linux) or RFTS400
             var result = await _clientToLinuxRtuHttpTransmitter.CheckRtuConnection(dto);
             if (result.IsConnectionSuccessfull) return result;
 
-            dto.NetAddress.Port = (int)TcpPorts.RtuListenTo;
+            dto.NetAddress.Port = (int)TcpPorts.RtuListenTo; // MAK 100 (Windows)
             result = await _clientToRtuTransmitter.CheckRtuConnection(dto);
             if (result.IsConnectionSuccessfull) return result;
 
-            dto.NetAddress.Port = (int)TcpPorts.RtuVeexListenTo;
+            dto.NetAddress.Port = (int)TcpPorts.RtuVeexListenTo; // RTU4000
             //TODO implement special checker for VEEX RTU
             return await _clientToRtuTransmitter.CheckRtuConnection(dto);
         }

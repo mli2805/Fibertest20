@@ -26,7 +26,7 @@ namespace Iit.Fibertest.DataCenterCore
             var rtuInitializedDto = await GetRtuSpecificTransmitter(dto.RtuAddresses.Main.Port).InitializeRtuAsync(dto);
 
             if (rtuInitializedDto.ReturnCode == ReturnCode.InProgress &&
-                dto.RtuAddresses.Main.Port == (int)TcpPorts.RtuListenToHttp)
+                dto.RtuAddresses.Main.Port == (int)TcpPorts.RtuBehindNginxHttps)
             {
                 rtuInitializedDto = await PollMakLinuxForInitializationResult(dto.RtuId, dto.RtuAddresses);
             }
