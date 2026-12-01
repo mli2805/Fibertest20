@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Iit.Fibertest.Dto;
 using System.Linq;
 using System.Threading.Tasks;
@@ -32,7 +32,7 @@ namespace Iit.Fibertest.DataCenterCore
                 .ApplyMonitoringSettingsAsync(dto, rtuAddresses);
 
             if (applyResult.ReturnCode == ReturnCode.InProgress &&
-                rtuAddresses.Main.Port == (int)TcpPorts.RtuListenToHttp)
+                rtuAddresses.Main.Port == (int)TcpPorts.RtuBehindNginxHttps)
             {
                 applyResult = await PollMakLinuxForApplyMonitoringSettingsResult(dto.RtuId, rtuAddresses);
             }

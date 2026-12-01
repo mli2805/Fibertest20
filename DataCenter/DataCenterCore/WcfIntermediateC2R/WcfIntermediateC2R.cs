@@ -20,7 +20,6 @@ namespace Iit.Fibertest.DataCenterCore
         private readonly BaseRefLandmarksTool _baseRefLandmarksTool;
         private readonly IFtSignalRClient _ftSignalRClient;
         private readonly ClientToRtuTransmitter _clientToRtuTransmitter;
-        private readonly ClientToRtuVeexTransmitter _clientToRtuVeexTransmitter;
         private readonly ClientToLinuxRtuHttpTransmitter _clientToLinuxRtuHttpTransmitter;
 
         private readonly DoubleAddress _serverDoubleAddress;
@@ -31,7 +30,7 @@ namespace Iit.Fibertest.DataCenterCore
             SorFileRepository sorFileRepository, RtuStationsRepository rtuStationsRepository,
             BaseRefsCheckerOnServer baseRefsChecker, LongOperationsData longOperationsData,
             BaseRefLandmarksTool baseRefLandmarksTool, IFtSignalRClient ftSignalRClient,
-            ClientToRtuTransmitter clientToRtuTransmitter, ClientToRtuVeexTransmitter clientToRtuVeexTransmitter,
+            ClientToRtuTransmitter clientToRtuTransmitter, 
             ClientToLinuxRtuHttpTransmitter clientToLinuxRtuHttpTransmitter)
         {
             _logFile = logFile;
@@ -46,7 +45,6 @@ namespace Iit.Fibertest.DataCenterCore
             _baseRefLandmarksTool = baseRefLandmarksTool;
             _ftSignalRClient = ftSignalRClient;
             _clientToRtuTransmitter = clientToRtuTransmitter;
-            _clientToRtuVeexTransmitter = clientToRtuVeexTransmitter;
             _clientToLinuxRtuHttpTransmitter = clientToLinuxRtuHttpTransmitter;
 
             _serverDoubleAddress = iniFile.ReadDoubleAddress((int)TcpPorts.ServerListenToRtu);
